@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteVault — Your Ideas, Elevated</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ======== NOISE OVERLAY ======== -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- ======== AMBIENT BLOBS ======== -->
+  <div class="ambient" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- ======== SIDEBAR ======== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">NoteVault</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <span></span><span></span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-filter="all" onclick="filterNotes('all', this)">
+        <span class="nav-icon">⬡</span>
+        <span>All Notes</span>
+        <span class="nav-count" id="countAll">0</span>
+      </button>
+      <button class="nav-item" data-filter="pinned" onclick="filterNotes('pinned', this)">
+        <span class="nav-icon">◆</span>
+        <span>Pinned</span>
+        <span class="nav-count" id="countPinned">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-stats">
+      <div class="stat-item">
+        <span class="stat-label">Total Notes</span>
+        <span class="stat-value" id="statTotal">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Words Written</span>
+        <span class="stat-value" id="statWords">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Last Updated</span>
+        <span class="stat-value" id="statLastUpdated">—</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn-sort" id="sortToggle" onclick="toggleSort()">
+        <span class="sort-icon">↕</span>
+        <span id="sortLabel">Newest First</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======== MAIN CONTENT ======== -->
+  <main class="main" id="mainContent">
+
+    <!-- ---- TOP BAR ---- -->
+    <header class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="Search notes..."
+          oninput="searchNotes(this.value)"
+          autocomplete="off"
+        />
+        <button class="search-clear" id="searchClear" onclick="clearSearch()" aria-label="Clear search">✕</button>
+      </div>
+
+      <button class="btn-new" id="btnNew" onclick="openEditor()">
+        <span class="btn-new-icon">+</span>
+        <span class="btn-new-text">New Note</span>
+      </button>
+    </header>
+
+    <!-- ---- SECTION TITLE ---- -->
+    <section class="content-area">
+      <div class="section-header">
+        <h1 class="section-title" id="sectionTitle">All Notes</h1>
+        <div class="view-controls">
+          <button class="view-btn active" id="viewGrid" onclick="setView('grid', this)" aria-label="Grid view">⊞</button>
+          <button class="view-btn" id="viewList" onclick="setView('list', this)" aria-label="List view">≡</button>
+        </div>
+      </div>
+
+      <!-- ---- EMPTY STATE ---- -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">◈</div>
+        <h2 class="empty-title">No notes yet</h2>
+        <p class="empty-sub">Create your first note and start capturing ideas.</p>
+        <button class="btn-primary" onclick="openEditor()">+ Create Note</button>
+      </div>
+
+      <!-- ---- NOTES GRID ---- -->
+      <div class="notes-grid" id="notesGrid"></div>
+    </section>
+  </main>
+
+  <!-- ======== EDITOR MODAL ======== -->
+  <div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+      <div class="modal-header">
+        <div class="modal-meta">
+          <span class="modal-badge" id="modalBadge">New Note</span>
+          <span class="modal-timestamp" id="modalTimestamp"></span>
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn pin-btn" id="pinBtn" onclick="togglePinInEditor()" title="Pin note">◆</button>
+          <button class="modal-btn close-btn" onclick="closeEditor()" title="Close">✕</button>
+        </div>
+      </div>
+
+      <input
+        type="text"
+        class="modal-title-input"
+        id="modalTitle"
+        placeholder="Note title..."
+        maxlength="100"
+        oninput="handleTitleInput()"
+      />
+
+      <div class="modal-body">
+        <textarea
+          class="modal-textarea"
+          id="modalContent"
+          placeholder="Write your thoughts, ideas, or anything you want to remember..."
+          oninput="handleContentInput()"
+        ></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <div class="char-indicator">
+          <div class="char-bar-wrap">
+            <div class="char-bar" id="charBar"></div>
+          </div>
+          <span class="char-count" id="charCount">0 / 2000</span>
+        </div>
+        <div class="modal-footer-btns">
+          <button class="btn-secondary" onclick="closeEditor()">Discard</button>
+          <button class="btn-primary" id="saveBtn" onclick="saveNote()">
+            <span class="save-icon">◈</span> Save Note
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======== DELETE CONFIRM MODAL ======== -->
+  <div class="modal-overlay confirm-overlay" id="confirmOverlay">
+    <div class="confirm-modal" id="confirmModal" role="alertdialog">
+      <div class="confirm-icon">⚠</div>
+      <h3 class="confirm-title">Delete Note?</h3>
+      <p class="confirm-sub">This action cannot be undone.</p>
+      <div class="confirm-btns">
+        <button class="btn-secondary" onclick="closeConfirm()">Cancel</button>
+        <button class="btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== TOAST ======== -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
